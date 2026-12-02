@@ -3,8 +3,11 @@ package main
 import (
 	"embed"
 	"log"
+	"os"
+	"strconv"
 	"time"
 
+	_ "github.com/joho/godotenv/autoload"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -27,6 +30,10 @@ func init() {
 // and starts a goroutine that emits a time-based event every second. It subsequently runs the application and
 // logs any error that might occur.
 func main() {
+	port, err := strconv.Atoi(os.Getenv("PROXY_PORT"))
+	if err != nil {
+		log.Fatal("Can't read port env var: ", port)
+	}
 	// Create a new Wails application by providing the necessary options.
 	// Variables 'Name' and 'Description' are for application metadata.
 	// 'Assets' configures the asset server with the 'FS' variable pointing to the frontend files.
@@ -35,6 +42,11 @@ func main() {
 	app := application.New(application.Options{
 		Name:        "Channels",
 		Description: "Video Conference application using a P2P network connections built with Go, Tailscale and Wails3 for the backend and Vue 3 in Typescript for the frontend.",
+		Server: application.ServerOptions{
+			Host:                    "localhost",
+			Port:                    port,
+			WebSocketOriginPatterns: []string{os.Getenv("SHORT_URL"), os.Getenv("LONG_URL")},
+		},
 		Services: []application.Service{
 			application.NewService(&TailscaleService{}),
 		},
@@ -76,7 +88,7 @@ func main() {
 	}()
 
 	// Run the application. This blocks until the application has been exited.
-	err := app.Run()
+	err = app.Run()
 	// If an error occurred while running the application, log it and exit.
 	if err != nil {
 		log.Fatal(err)

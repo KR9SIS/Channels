@@ -3,6 +3,7 @@ module channels
 go 1.27.4
 
 require (
+	github.com/joho/godotenv v1.5.1
 	github.com/wailsapp/wails/v3 v3.0.0
 	tailscale.com v1.104.7
 )
